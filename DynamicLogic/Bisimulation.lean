@@ -52,6 +52,7 @@ structure IsBisimulation (M : Model S Act Atom) (N : Model T Act Atom) (R : S �
 
 namespace IsBisimulation
 
+/-- The converse of a bisimulation is a bisimulation. -/
 theorem symm (h : IsBisimulation M N R) : IsBisimulation N M (fun t s => R s t) :=
   ⟨fun hR => (h.val_eq hR).symm, h.back_act, h.forth_act⟩
 

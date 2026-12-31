@@ -126,18 +126,22 @@ section Programs
 
 variable {State : Type w} (M : Model State Act Atom) (γ : Program Act Atom)
 
+/-- Composition is associative. -/
 theorem rel_seq_assoc : Rel M (.seq (.seq α β) γ) = Rel M (.seq α (.seq β γ)) := by
   funext s t
   simp only [rel_seq, eq_iff_iff]
   exact ⟨fun ⟨u, ⟨x, h, h'⟩, h''⟩ => ⟨x, h, u, h', h''⟩, fun ⟨x, h, u, h', h''⟩ =>
     ⟨u, ⟨x, h, h'⟩, h''⟩⟩
 
+/-- Doing nothing first changes nothing. -/
 theorem rel_skip_seq : Rel M (.seq skip α) = Rel M α := by
   funext s t; simp
 
+/-- Doing nothing afterwards changes nothing. -/
 theorem rel_seq_skip : Rel M (.seq α skip) = Rel M α := by
   funext s t; simp
 
+/-- The program without runs adds nothing to a choice. -/
 theorem rel_abort_choice : Rel M (.choice abort α) = Rel M α := by
   funext s t; simp
 
@@ -145,10 +149,12 @@ theorem rel_abort_choice : Rel M (.choice abort α) = Rel M α := by
 theorem rel_abort_seq : Rel M (.seq abort α) = Rel M abort := by
   funext s t; simp
 
+/-- Composition distributes over a choice in the first place. -/
 theorem rel_choice_seq :
     Rel M (.seq (.choice α β) γ) = Rel M (.choice (.seq α γ) (.seq β γ)) := by
   funext s t; simp [or_and_right, exists_or]
 
+/-- Composition distributes over a choice in the second place. -/
 theorem rel_seq_choice :
     Rel M (.seq α (.choice β γ)) = Rel M (.choice (.seq α β) (.seq α γ)) := by
   funext s t; simp [and_or_left, exists_or]
@@ -159,6 +165,7 @@ theorem rel_star_unfold : Rel M (.star α) = Rel M (.choice skip (.seq α (.star
   simp only [rel_choice, rel_skip, rel_seq, rel_star, eq_iff_iff]
   exact Relation.ReflTransGen.cases_head_iff
 
+/-- Iterating an iteration is the same as iterating once. -/
 theorem rel_star_star : Rel M (.star (.star α)) = Rel M (.star α) := by
   have h : Rel M (.star α) = Relation.ReflTransGen (Rel M α) := by rw [Rel]
   rw [Rel, h]

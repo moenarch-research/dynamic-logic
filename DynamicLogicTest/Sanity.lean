@@ -139,6 +139,18 @@ example : Satisfiable.{0, 0, 0} (Set.range (boxPow () true)) :=
     · rw [boxPow, Function.iterate_succ_apply', holds_box]
       exact fun t ht => (rel_act.mp ht).elim⟩
 
+/-! ### The decision procedure -/
+
+/-- The states at which `p` is true; the ends satisfy every box; iteration includes no step, so the
+start must be in the set as well; a failing test makes every box true. -/
+example : check fork p = {1} ∧ check fork (.box a p) = {1, 2} ∧ boxSet fork a {1, 2} = {0, 1, 2} ∧
+    boxSet fork (.star a) {1, 2} = {1, 2} ∧ boxSet fork (.star a) {0, 1} = {1} ∧
+    boxSet fork (.test p) ∅ = {0, 2} ∧ boxSet fork .abort ∅ = {0, 1, 2} := by decide
+
+/-- The order matters: `p? ; a` has no run at all, and `a ; p?` has one from 0 to 1. -/
+example : boxSet fork (.seq (.test p) a) ∅ = {0, 1, 2} ∧
+    boxSet fork (.seq a (.test p)) ∅ = {1, 2} := by decide
+
 /-! ### Hoare logic -/
 
 /-- The while rule needs the preservation of the invariant: without it the conclusion is false. -/
