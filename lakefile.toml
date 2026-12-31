@@ -1,0 +1,26 @@
+name = "DynamicLogic"
+version = "0.1.0"
+description = "Propositional dynamic logic, its axioms, and Hoare logic derived from it"
+keywords = ["logic", "dynamic logic", "PDL", "Hoare logic", "program verification"]
+homepage = "https://github.com/moenarch-research/dynamic-logic"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["DynamicLogic"]
+testDriver = "DynamicLogicTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "DynamicLogic"
+
+[[lean_lib]]
+name = "DynamicLogicTest"
+globs = ["DynamicLogicTest.+"]
