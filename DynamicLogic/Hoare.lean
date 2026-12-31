@@ -73,6 +73,7 @@ def totalTriple (φ : Formula Act Atom) (α : Program Act Atom) (ψ : Formula Ac
 variable {M : Model State Act Atom} {Γ : Set (Formula Act Atom)}
 variable {α β : Program Act Atom} {φ ψ χ φ' ψ' : Formula Act Atom}
 
+/-- A triple holds in a model if and only if every run of `α` that begins with `φ` ends with `ψ`. -/
 theorem satisfies_triple_iff :
     M.Satisfies (triple φ α ψ) ↔ ∀ s t, Holds M φ s → Rel M α s t → Holds M ψ t := by
   simp only [Model.Satisfies, triple, holds_imp, holds_box]
@@ -82,6 +83,7 @@ theorem satisfies_triple_iff :
 
 namespace Provable
 
+/-- The rule for the program that does nothing. -/
 theorem triple_skip : Provable Γ (triple φ skip φ) :=
   (boxTest verum φ).of_taut fun v => by
     simp only [triple, skip, propEval_imp, propEval_iff]; tauto
@@ -91,15 +93,18 @@ theorem triple_abort : Provable Γ (triple φ abort ψ) :=
   (boxTest .falsum ψ).of_taut fun v => by
     simp only [triple, abort, propEval_imp, propEval_iff, propEval_falsum]; tauto
 
+/-- The rule of composition. -/
 theorem triple_seq (h : Provable Γ (triple φ α χ)) (h' : Provable Γ (triple χ β ψ)) :
     Provable Γ (triple φ (.seq α β) ψ) :=
   (h.imp_trans (box_mono α h')).imp_trans (boxSeq α β ψ).iff_mpr
 
+/-- The rule for nondeterministic choice. -/
 theorem triple_choice (h : Provable Γ (triple φ α ψ)) (h' : Provable Γ (triple φ β ψ)) :
     Provable Γ (triple φ (.choice α β) ψ) :=
   (h.of_taut₂ h' fun v => by simp only [triple, propEval_imp, propEval_conj]; tauto).imp_trans
     (boxChoice α β ψ).iff_mpr
 
+/-- The rule for tests: afterwards the test is true. -/
 theorem triple_test : Provable Γ (triple φ (.test χ) (φ.conj χ)) :=
   (boxTest χ (φ.conj χ)).of_taut fun v => by
     simp only [triple, propEval_imp, propEval_iff, propEval_conj]; tauto
@@ -272,6 +277,8 @@ theorem functional_toProgram (hM : ∀ a, Functional (M.rel a)) (c : Command Act
     | loopTrue hs _ _ => exact absurd hs hn
     | loopFalse _ => rfl
 
+/-- `totalTriple φ α ψ` holds in a model if and only if from every state with `φ` all terminating
+runs of `α` end with `ψ`, and there is one. -/
 theorem satisfies_totalTriple :
     M.Satisfies (totalTriple φ α ψ) ↔ ∀ s, Holds M φ s →
       (∀ t, Rel M α s t → Holds M ψ t) ∧ ∃ t, Rel M α s t := by
@@ -328,9 +335,11 @@ def functionModel (State : Type w) : Model State (State → State) (State → Pr
   rel f s t := t = f s
   val s := {p | p s}
 
+/-- In the model of functions, an atom is true at the states that have the property. -/
 theorem holds_functionModel_atom {p : State → Prop} {s : State} :
     Holds (functionModel State) (.atom p) s ↔ p s := holds_atom
 
+/-- In the model of functions, an action leads from a state to its value and nowhere else. -/
 theorem rel_functionModel_act {f : State → State} {s t : State} :
     Rel (functionModel State) (.act f) s t ↔ t = f s := rel_act
 
@@ -341,6 +350,7 @@ theorem satisfies_triple_act (f : State → State) (p : State → Prop) :
     rw [rel_functionModel_act.mp ht]
     exact holds_functionModel_atom.mpr (holds_functionModel_atom.mp hs)
 
+/-- In the model of functions every action is functional. -/
 theorem functional_functionModel (f : State → State) :
     Functional ((functionModel State).rel f) :=
   fun _ _ _ h h' => h.trans h'.symm

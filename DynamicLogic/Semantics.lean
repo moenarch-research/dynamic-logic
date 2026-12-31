@@ -174,6 +174,7 @@ theorem rel_star : Rel M (.star α) s t ↔ Relation.ReflTransGen (Rel M α) s t
 @[simp] theorem holds_imp : Holds M (.imp φ ψ) s ↔ (Holds M φ s → Holds M ψ s) := by
   rw [Holds]
 
+/-- The truth condition of `[α] φ`: every run of `α` from `s` ends in a state with `φ`. -/
 theorem holds_box : Holds M (.box α φ) s ↔ ∀ t, Rel M α s t → Holds M φ t := by
   rw [Holds]
 
@@ -192,6 +193,7 @@ theorem holds_box : Holds M (.box α φ) s ↔ ∀ t, Rel M α s t → Holds M �
 @[simp] theorem holds_iff : Holds M (φ.iff ψ) s ↔ (Holds M φ s ↔ Holds M ψ s) := by
   simp [Formula.iff, iff_iff_implies_and_implies]
 
+/-- The truth condition of `⟨α⟩ φ`: some run of `α` from `s` ends in a state with `φ`. -/
 theorem holds_diamond : Holds M (diamond α φ) s ↔ ∃ t, Rel M α s t ∧ Holds M φ t := by
   simp [diamond, holds_box]
 
@@ -201,6 +203,8 @@ theorem holds_diamond : Holds M (diamond α φ) s ↔ ∃ t, Rel M α s t ∧ Ho
 @[simp] theorem rel_abort : ¬ Rel M abort s t := by
   simp [abort]
 
+/-- A run of `if φ then α else β` is a run of `α` from a state with `φ`, or a run of `β` from a
+state without. -/
 theorem rel_ite : Rel M (Program.ite φ α β) s t ↔
     Holds M φ s ∧ Rel M α s t ∨ ¬ Holds M φ s ∧ Rel M β s t := by
   simp only [Program.ite, rel_choice, rel_seq, rel_test, holds_neg]
