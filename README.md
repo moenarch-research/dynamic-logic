@@ -4,6 +4,8 @@
 
 Propositional dynamic logic (PDL), and Hoare logic for while programs derived from it, in Lean 4 on top of Mathlib.
 
+**[Tour with examples](https://moenarch-research.github.io/dynamic-logic/)** · [all definitions and theorems](https://moenarch-research.github.io/dynamic-logic/reference/)
+
 ## Contents
 
 | Module | What it covers |
@@ -46,6 +48,15 @@ Missing are:
 * converse, intersection and other extensions of the programs, and first-order dynamic logic. Assignments are treated as functions on the states, in `functionModel`.
 
 The relational semantics does not record that a program can run for ever. So total correctness of a nondeterministic program cannot be expressed; `totalTriple` has its usual meaning for deterministic programs only.
+
+## Related work
+
+* [lean4-pdl](https://github.com/m4lvin/lean4-pdl) by Malvin Gattinger and others proves Craig interpolation for PDL with a tableau system, and soundness and completeness of that system. It is much larger than this library. It has no Hoare logic.
+* [PDL-Completeness-Lean4](https://github.com/LucaDiMauro96/PDL-Completeness-Lean4) proves weak completeness of a Hilbert system for PDL with tests, and strong completeness with an infinitary rule. Completeness is what is missing here.
+* [rspdl-lean](https://github.com/felipeperet/rspdl-lean) treats a variant with storing and recovering, without tests and iteration. [dLean](https://github.com/eneoli/dLean) treats differential dynamic logic, for programs with differential equations.
+* Lean itself contains tools for proving Hoare triples about programs written in Lean, in `Std.Do`. [leanified-hoare-logic](https://github.com/facebookresearch/leanified-hoare-logic) has a Hoare logic for a small imperative language with procedures and arrays.
+
+This library is about the step from the axioms of PDL to Hoare’s rules, about what these axioms determine, and about the limits of the language: compactness, bisimulation and intersection.
 
 ## Checks
 
